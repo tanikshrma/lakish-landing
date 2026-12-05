@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Mail, MapPin, Menu, X } from 'lucide-react';
+import { scrollToConcernForm } from '@/lib/utils';
 import type { LanguageCode, SiteContent } from '@/lib/content';
 import PartyLogo from './PartyLogo';
 
@@ -216,7 +217,8 @@ export default function Header({
           {/* Clean Single Action CTA + Accessible Mobile Menu Button */}
           <div className="flex items-center gap-3 shrink-0">
             <a
-              href="#concern"
+              href="#concern-form"
+              onClick={scrollToConcernForm}
               className="hidden xl:inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-[#FF6B00] px-5 py-2.5 text-[14px] font-extrabold text-white shadow-xs hover:bg-[#E05A00] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10245C]"
             >
               {content.hero.primaryCta}
@@ -308,8 +310,11 @@ export default function Header({
                 </div>
 
                 <a
-                  href="#concern"
-                  onClick={() => setMobileOpen(false)}
+                  href="#concern-form"
+                  onClick={(e) => {
+                    setMobileOpen(false);
+                    scrollToConcernForm(e);
+                  }}
                   className="flex min-h-[50px] w-full items-center justify-center rounded-[4px] bg-[#FF6B00] px-6 py-3 text-[15px] font-extrabold text-white"
                 >
                   {content.hero.primaryCta}

@@ -68,10 +68,12 @@ export default function ConcernSection({
       nextErrors.contact = formText.errors.contactInvalid;
     } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-      const digitsOnly = trimmedContact.replace(/[\s\-()+]/g, '');
-      const indianMobileRegex = /^(?:91|0)?[6-9]\d{9}$/;
-      if (!emailRegex.test(trimmedContact) && !indianMobileRegex.test(digitsOnly)) {
-        nextErrors.contact = formText.errors.contactInvalid;
+      if (!emailRegex.test(trimmedContact)) {
+        const digitsOnly = trimmedContact.replace(/[\s\-()+]/g, '');
+        const indianPhoneRegex = /^(?:(?:91|0)?[6-9]\d{9}|0\d{9,10}|\d{10,11})$/;
+        if (!indianPhoneRegex.test(digitsOnly)) {
+          nextErrors.contact = formText.errors.contactInvalid;
+        }
       }
     }
 
@@ -175,11 +177,7 @@ export default function ConcernSection({
           }
         }
         if (Object.keys(mapped).length === 0) {
-          mapped.general =
-            (res.status === 429 || res.status === 503 || res.status === 500) &&
-            data.error
-              ? data.error
-              : formText.errors.genericError;
+          mapped.general = data.error || formText.errors.genericError;
         }
         setErrors(mapped);
         return;
@@ -265,7 +263,10 @@ export default function ConcernSection({
 
           {/* Right 7 Cols: Official Concern Submission Form */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-[4px] border border-[#FDBA74]/70 bg-white">
+            <div
+              id="concern-form"
+              className="scroll-mt-24 sm:scroll-mt-28 overflow-hidden rounded-[4px] border border-[#FDBA74]/70 bg-white"
+            >
               <div className="relative flex flex-wrap items-center justify-between gap-3 bg-[#10245C] px-6 py-5 text-white sm:px-9">
                 <h3 className="text-[clamp(1.375rem,1.8vw,1.625rem)] font-extrabold text-white">
                   {formText.title}
@@ -368,7 +369,11 @@ export default function ConcernSection({
                           value={name}
                           onChange={(e) => {
                             setName(e.target.value);
-                            if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                            setErrors((prev) => ({
+                              ...prev,
+                              name: undefined,
+                              general: undefined,
+                            }));
                           }}
                           placeholder={formText.namePlaceholder}
                           aria-invalid={Boolean(errors.name)}
@@ -409,9 +414,11 @@ export default function ConcernSection({
                           value={contact}
                           onChange={(e) => {
                             setContact(e.target.value);
-                            if (errors.contact) {
-                              setErrors((prev) => ({ ...prev, contact: undefined }));
-                            }
+                            setErrors((prev) => ({
+                              ...prev,
+                              contact: undefined,
+                              general: undefined,
+                            }));
                           }}
                           placeholder={formText.contactPlaceholder}
                           aria-invalid={Boolean(errors.contact)}
@@ -507,9 +514,11 @@ export default function ConcernSection({
                         value={message}
                         onChange={(e) => {
                           setMessage(e.target.value);
-                          if (errors.message) {
-                            setErrors((prev) => ({ ...prev, message: undefined }));
-                          }
+                          setErrors((prev) => ({
+                            ...prev,
+                            message: undefined,
+                            general: undefined,
+                          }));
                         }}
                         placeholder={formText.messagePlaceholder}
                         aria-invalid={Boolean(errors.message)}
@@ -542,9 +551,11 @@ export default function ConcernSection({
                           checked={consent}
                           onChange={(e) => {
                             setConsent(e.target.checked);
-                            if (errors.consent) {
-                              setErrors((prev) => ({ ...prev, consent: undefined }));
-                            }
+                            setErrors((prev) => ({
+                              ...prev,
+                              consent: undefined,
+                              general: undefined,
+                            }));
                           }}
                           aria-invalid={Boolean(errors.consent)}
                           aria-describedby={

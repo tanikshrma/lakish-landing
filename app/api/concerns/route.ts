@@ -63,9 +63,12 @@ function isValidContact(contact: string): boolean {
     return false;
   }
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (emailRegex.test(contact)) return true;
+
   const digitsOnly = contact.replace(/[\s\-()+]/g, '');
-  const indianMobileRegex = /^(?:91|0)?[6-9]\d{9}$/;
-  return emailRegex.test(contact) || indianMobileRegex.test(digitsOnly);
+  // Mobile with optional 91/0 prefix, or landline (0172...), or standard 10-11 digits
+  const indianPhoneRegex = /^(?:(?:91|0)?[6-9]\d{9}|0\d{9,10}|\d{10,11})$/;
+  return indianPhoneRegex.test(digitsOnly);
 }
 
 function getClientIp(req: NextRequest): string {
@@ -78,12 +81,21 @@ function getClientIp(req: NextRequest): string {
 }
 
 function isOriginAllowed(req: NextRequest): boolean {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get('origin') || req.headers.get('referer');
   if (!origin) return true;
 
+  // Browser standard same-site / same-origin indicator
+  const secFetchSite = req.headers.get('sec-fetch-site');
+  if (secFetchSite === 'same-origin' || secFetchSite === 'same-site') {
+    return true;
+  }
+
   try {
-    const originHost = new URL(origin).host.toLowerCase();
-    const requestHost = (
+    const originUrl = new URL(origin);
+    const originHost = originUrl.host.toLowerCase();
+    const originHostname = originUrl.hostname.toLowerCase();
+
+    const rawRequestHost = (
       req.headers.get('x-forwarded-host') ||
       req.headers.get('host') ||
       ''
@@ -92,29 +104,76 @@ function isOriginAllowed(req: NextRequest): boolean {
       ?.trim()
       .toLowerCase();
 
-    if (requestHost && originHost === requestHost) {
+    const requestHostname = rawRequestHost.split(':')[0];
+
+    // Same-host matching (with or without port)
+    if (
+      rawRequestHost &&
+      (originHost === rawRequestHost || originHostname === requestHostname)
+    ) {
       return true;
     }
 
-    const allowedHosts = new Set([
-      'lakish-landing.vercel.app',
-      'lakish.net',
-      'www.lakish.net',
-    ]);
+    // Local development
+    if (
+      originHostname === 'localhost' ||
+      originHostname === '127.0.0.1' ||
+      originHostname.endsWith('.local')
+    ) {
+      return true;
+    }
+
+    // AI Studio / Google Cloud Run preview environments
+    if (
+      originHostname.endsWith('.run.app') ||
+      originHostname === 'aistudio.google.com' ||
+      originHostname.endsWith('.google.com')
+    ) {
+      return true;
+    }
+
+    // Vercel production & preview branch deployments
+    if (
+      originHostname === 'vercel.app' ||
+      originHostname.endsWith('.vercel.app')
+    ) {
+      return true;
+    }
+
+    // Official production domain
+    if (
+      originHostname === 'lakish.net' ||
+      originHostname.endsWith('.lakish.net')
+    ) {
+      return true;
+    }
+
+    // Configured environment URL
     const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
     if (configuredSiteUrl) {
       try {
-        allowedHosts.add(new URL(configuredSiteUrl).host.toLowerCase());
+        const configuredHost = new URL(configuredSiteUrl).hostname.toLowerCase();
+        if (originHostname === configuredHost) {
+          return true;
+        }
       } catch {
         // Ignore malformed optional env URL
       }
     }
+
     const vercelUrl = process.env.VERCEL_URL?.trim();
     if (vercelUrl) {
-      allowedHosts.add(vercelUrl.replace(/^https?:\/\//i, '').toLowerCase());
+      const vercelHost = vercelUrl
+        .replace(/^https?:\/\//i, '')
+        .split('/')[0]
+        .split(':')[0]
+        .toLowerCase();
+      if (originHostname === vercelHost) {
+        return true;
+      }
     }
 
-    return allowedHosts.has(originHost);
+    return false;
   } catch {
     return false;
   }

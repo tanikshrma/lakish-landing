@@ -10,6 +10,7 @@ import {
   UserRound,
   Vote,
 } from 'lucide-react';
+import { scrollToConcernForm } from '@/lib/utils';
 import type { LanguageCode, SiteContent } from '@/lib/content';
 
 interface HeroSectionProps {
@@ -305,7 +306,8 @@ export default function HeroSection({
             {/* Clear Primary & Secondary Action Hierarchy */}
             <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
               <a
-                href="#concern"
+                href="#concern-form"
+                onClick={scrollToConcernForm}
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-[4px] bg-[#FF6B00] px-5 py-2.5 text-[14.5px] font-extrabold text-white shadow-sm hover:bg-[#E05A00] transition-colors whitespace-nowrap shrink-0 sm:min-h-[50px] sm:px-6 sm:text-[15.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <MessageSquarePlus className="h-4 w-4 shrink-0" aria-hidden="true" />

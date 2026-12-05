@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { SITE_CONTENT, type LanguageCode } from '@/lib/content';
 import type { SiteAssetManifest } from '@/lib/assets';
+import { scrollToConcernForm } from '@/lib/utils';
 import Header from './Header';
 import HeroSection from './HeroSection';
 import {
@@ -82,10 +83,7 @@ export default function LandingPageClient({ assets }: LandingPageClientProps) {
   const handleSelectLocalityForConcern = useCallback(
     (localityId: 'sector-44' | 'sector-51') => {
       setPreselectedLocality(localityId);
-      const concernEl = document.getElementById('concern');
-      if (concernEl) {
-        concernEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      scrollToConcernForm();
     },
     []
   );

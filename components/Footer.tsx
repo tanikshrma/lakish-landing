@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   ExternalLink,
   Facebook,
@@ -11,6 +10,7 @@ import {
   X,
   Youtube,
 } from 'lucide-react';
+import { scrollToConcernForm } from '@/lib/utils';
 import type { SiteContent } from '@/lib/content';
 import PartyLogo from './PartyLogo';
 
@@ -115,7 +115,11 @@ export default function Footer({ content, partyLogo, bjpLogo }: FooterProps) {
                   </a>
                 </li>
                 <li>
-                  <a href="#concern" className="hover:text-[#FFB600] transition-colors">
+                  <a
+                    href="#concern-form"
+                    onClick={scrollToConcernForm}
+                    className="hover:text-[#FFB600] transition-colors"
+                  >
                     {content.hero.primaryCta}
                   </a>
                 </li>
@@ -266,13 +270,6 @@ export default function Footer({ content, partyLogo, bjpLogo }: FooterProps) {
               >
                 {content.footer.disclaimerLink}
               </button>
-              <span aria-hidden="true">|</span>
-              <Link
-                href="/admin"
-                className="inline-flex min-h-[44px] items-center hover:text-[#FFB600] underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB600]"
-              >
-                Concern Desk
-              </Link>
             </div>
           </div>
         </div>

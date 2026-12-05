@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { LanguageCode, SiteContent } from '@/lib/content';
+import { scrollToConcernForm } from '@/lib/utils';
 
 interface VotingFaqContactSectionsProps {
   content: SiteContent;
@@ -372,7 +373,8 @@ export default function VotingFaqContactSections({
               {content.contact.channelsNote}
             </p>
             <a
-              href="#concern"
+              href="#concern-form"
+              onClick={scrollToConcernForm}
               className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-[4px] bg-[#FF6B00] px-7 py-3 text-[15px] font-extrabold text-white hover:bg-[#E05A00] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span>{content.contact.directConcernCta}</span>
